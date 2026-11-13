@@ -32,7 +32,7 @@ export class Student {
     @Column()
     roleId: number;
 
-    @ManyToMany(() => Role, { eager: true })
+    @ManyToOne(() => Role, { eager: true })
     @JoinColumn({ name: 'roleId' })
     role: Role;
 

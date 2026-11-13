@@ -140,8 +140,8 @@ export class AuthService {
         if (currentUser.role === 'admin') {
             await this.adminRepo.update({ id: currentUser.sub }, { refreshToken: null });
         } else {
-            await this.studentRepo.update({})
-    d    }
+            await this.studentRepo.update({ id: currentUser.sub }, {refreshToken: null});
+        }
     }
 
 }
