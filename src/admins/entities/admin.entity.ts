@@ -23,7 +23,7 @@ export class Admin {
     password: string;
 
     @Column({ type: 'text', nullable: true, default: null })
-    refereshToken: string | null;
+    refreshToken: string | null;
 
     @Column()
     roleId: number;
