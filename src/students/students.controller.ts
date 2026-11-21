@@ -2,7 +2,8 @@ import { Controller, Get, Post, Body, Patch, Param, Delete,  HttpCode, HttpStatu
 import { StudentsService } from './students.service.js';
 import { CreateStudentDto } from './dto/create-student.dto.js';
 import { UpdateStudentDto } from './dto/update-student.dto.js';
-
+import { Permissions } from '../auth/decorators/permissions.decorator.js';
+import { CurrentUser, type JwtPayload } from '../auth/decorators/current-user.decorator.js';
 
 @Controller('students')
 export class StudentsController {
@@ -12,31 +13,41 @@ export class StudentsController {
   ) {}
 
   @Post()
+  @Permissions('student:create')
   create(@Body() createStudentDto: CreateStudentDto) {
     return this.studentsService.create(createStudentDto);
   }
 
   @Get()
+  @Permissions('student:list')
   findAll() {
     return this.studentsService.findAll();
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.studentsService.findOne(+id);
+  @Permissions('student:read')
+  findOne(@Param('id') id: string, @CurrentUser() user: JwtPayload) {
+    return this.studentsService.findOne(+id, user);
   }
 
   @Get(':id/enrollments')
-  findEnrollments(@Param('id') id: string) {
-    return this.studentsService.findEnrollments(+id);
+  @Permissions('enrollment:read')
+  findEnrollments(@Param('id') id: string, @CurrentUser() user: JwtPayload) {
+    return this.studentsService.findEnrollments(+id, user);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateStudentDto: UpdateStudentDto) {
-    return this.studentsService.update(+id, updateStudentDto);
+  @Permissions('student:update')
+  update(
+    @Param('id') id: string,
+    @Body() updateStudentDto: UpdateStudentDto,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.studentsService.update(+id, updateStudentDto, user);
   }
 
   @Delete(':id')
+  @Permissions('student:delete')
   @HttpCode(HttpStatus.NO_CONTENT)
   remove(@Param('id') id: string) {
     return this.studentsService.remove(+id);

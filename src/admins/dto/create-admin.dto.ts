@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsEmail } from 'class-validator'
+import { IsString, IsNotEmpty, IsEmail , MinLength} from 'class-validator'
 
 export class CreateAdminDto {
     @IsString()
@@ -8,4 +8,8 @@ export class CreateAdminDto {
     @IsEmail()
     @IsNotEmpty()
     email: string;
+
+    @IsString()
+    @MinLength(8)
+    password: string;
 }

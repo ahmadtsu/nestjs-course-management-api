@@ -7,8 +7,6 @@ import { StudentsModule } from './students/students.module.js';
 import { CoursesModule } from './courses/courses.module.js';
 import { EnrollmentsModule } from './enrollments/enrollments.module.js';
 import { AuthModule } from './auth/auth.module.js';
-import { AuthService } from './auth.service.js';
-
 @Module({
   imports: [
     TypeOrmModule.forRoot({
@@ -28,6 +26,6 @@ import { AuthService } from './auth.service.js';
     AuthModule,
   ],
   controllers: [AppController],
-  providers: [AppService, AuthService],
+  providers: [AppService],
 })
 export class AppModule { }
