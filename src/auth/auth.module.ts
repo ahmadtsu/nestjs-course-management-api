@@ -11,7 +11,7 @@ import { Student } from '../students/entities/student.entity.js';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Role, Permissions, Admin, Student]),
+    TypeOrmModule.forFeature([Role, Permission, Admin, Student]),
     JwtModule.registerAsync({
       global: true,
       useFactory: () => ({

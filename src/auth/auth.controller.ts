@@ -15,7 +15,7 @@ export class AuthController {
     }
 
     @Public()
-    @Post('Login')
+    @Post('login')
     @HttpCode(HttpStatus.OK)
     login(@Body() dto: LoginDto) {
         return this.authService.login(dto);

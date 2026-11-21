@@ -4,7 +4,7 @@ export interface JwtPayload {
     sub: number;
     email: string;
     role: 'admin' | 'student';
-    permessions: string[];
+    permissions: string[];
 }
 
 export const CurrentUser = createParamDecorator(
