@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ConflictException, ForbiddenException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException, ForbiddenException, BadRequestException } from '@nestjs/common';
 import { CreateStudentDto } from './dto/create-student.dto.js';
 import { UpdateStudentDto } from './dto/update-student.dto.js';
 import { Repository } from 'typeorm';
@@ -69,10 +69,17 @@ export class StudentsService {
       if (currentUser.sub !== id) {
         throw new ForbiddenException('You can only update your own student profile');
       }
+      if (dto.email !== undefined) {
+        throw new BadRequestException('Students cannot update their email');
+      }
     }
 
     const student = await this.studentRepo.findOneBy({ id });
     if (!student) throw new NotFoundException(`Student with id ${id} not found`);
+
+    if (dto.email && dto.email !== student.email) {
+      await this.ensureEmailUnique(dto.email, id);
+    }
 
     if (dto.phone && dto.phone !== student.phone) {
       const existingPhone = await this.studentRepo.findOneBy({ phone: dto.phone });

@@ -6,6 +6,7 @@ import { CreateCourseDto } from './dto/create-course.dto.js';
 import { UpdateCourseDto } from './dto/update-course.dto.js';
 import { calculateFinalPrice } from './course-price.utils.js'
 import { Enrollment } from '../enrollments/entities/enrollment.entity.js'
+import { toStudentResponse } from '../auth/sanitize.utils.js'
 
 @Injectable()
 export class CoursesService {
@@ -55,10 +56,15 @@ export class CoursesService {
   async findEnrollments(id: number) {
     await this.findOne(id);
 
-    return await this.enrollmentRepo.find({
-      where: {courseId: id},
+    const enrollments = await this.enrollmentRepo.find({
+      where: { courseId: id },
       relations: { student: true },
-    })
+    });
+
+    return enrollments.map((enrollment) => ({
+      ...enrollment,
+      student: enrollment.student ? toStudentResponse(enrollment.student) : enrollment.student,
+    }));
   }
 
   private checkDiscount(course: Course)

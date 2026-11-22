@@ -1,4 +1,4 @@
-import { Injectable , ConflictException, NotFoundException, BadRequestException} from '@nestjs/common'
+import { Injectable , ConflictException, NotFoundException, BadRequestException, ForbiddenException} from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
 import { Repository } from 'typeorm'
 import { CreateEnrollmentDto } from './dto/create-enrollment.dto.js';
@@ -6,6 +6,7 @@ import { UpdateEnrollmentDto } from './dto/update-enrollment.dto.js';
 import { Enrollment, enEnrollmentStatus } from './entities/enrollment.entity.js'
 import { StudentsService } from '../students/students.service.js'
 import { CoursesService } from '../courses/courses.service.js'
+import { type JwtPayload } from '../auth/decorators/current-user.decorator.js'
 
 @Injectable()
 export class EnrollmentsService {
@@ -15,8 +16,24 @@ export class EnrollmentsService {
     private coursesService: CoursesService
   ) {}
 
-   async create(createEnrollmentDto: CreateEnrollmentDto) {
-    const { studentId, courseId } = createEnrollmentDto;
+   async create(createEnrollmentDto: CreateEnrollmentDto, currentUser: JwtPayload) {
+    const { courseId } = createEnrollmentDto;
+    let studentId: number;
+
+    if (currentUser.role === 'student') {
+      if (
+        createEnrollmentDto.studentId !== undefined &&
+        createEnrollmentDto.studentId !== currentUser.sub
+      ) {
+        throw new ForbiddenException('Students can only enroll themselves');
+      }
+      studentId = currentUser.sub;
+    } else {
+      if (!createEnrollmentDto.studentId) {
+        throw new BadRequestException('studentId is required');
+      }
+      studentId = createEnrollmentDto.studentId;
+    }
 
     // Check if course id is already usd
     await this.studentsService.findOne(studentId)
@@ -42,18 +59,31 @@ export class EnrollmentsService {
     return await this.enrollmentRepo.find();
   }
 
-  async findOne(id: number) {
-    const enrollment = await this.enrollmentRepo.findOneBy({id})
-    if (!enrollment)
-    {
+  async findOne(id: number, currentUser?: JwtPayload) {
+    const enrollment = await this.enrollmentRepo.findOneBy({ id });
+
+    if (currentUser?.role === 'student') {
+      if (!enrollment || enrollment.studentId !== currentUser.sub) {
+        throw new ForbiddenException('You can only access your own enrollments');
+      }
+    }
+
+    if (!enrollment) {
       throw new NotFoundException(`Enrollment with id ${id} does not exist`);
     }
 
     return enrollment;
   }
 
-  async update(id: number, updateEnrollmentDto: UpdateEnrollmentDto) {
-    const enrollment = await this.findOne(id);
+  async update(id: number, updateEnrollmentDto: UpdateEnrollmentDto, currentUser: JwtPayload) {
+    const enrollment = await this.findOne(id, currentUser);
+
+    if (
+      currentUser.role === 'student' &&
+      updateEnrollmentDto.status !== enEnrollmentStatus.CANCELLED
+    ) {
+      throw new ForbiddenException('Students can only cancel their own enrollment');
+    }
 
     if (
       enrollment.status !== enEnrollmentStatus.ACTIVE &&

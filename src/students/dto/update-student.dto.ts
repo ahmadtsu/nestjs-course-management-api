@@ -6,6 +6,11 @@ export class UpdateStudentDto {
     name?: string;
 
     @IsOptional()
+    @IsEmail()
+    @IsNotEmpty()
+    email?: string;
+
+    @IsOptional()
     @IsString()
     @IsNotEmpty()
     phone?: string;

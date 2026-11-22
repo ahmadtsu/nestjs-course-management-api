@@ -1,10 +1,10 @@
-import { IsInt, IsNotEmpty, IsPositive } from 'class-validator'
+import { IsInt, IsNotEmpty, IsOptional, IsPositive } from 'class-validator'
 
 export class CreateEnrollmentDto {
-    @IsNotEmpty()
+    @IsOptional()
     @IsInt()
     @IsPositive()
-    studentId: number;
+    studentId?: number;
 
     @IsNotEmpty()
     @IsInt()

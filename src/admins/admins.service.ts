@@ -51,7 +51,7 @@ export class AdminsService {
       refreshToken: null,
       roleId: adminRole.id,
     });
-    return await this.adminRepo.save(newAdmin);
+    return toAdminResponse(await this.adminRepo.save(newAdmin));
   }
 
   async findAll() {
@@ -83,7 +83,7 @@ export class AdminsService {
   }
 
   async remove(id: number, currentUser: JwtPayload) {
-    if (currentUser.role === 'admin' && currentUser.sub) {
+    if (currentUser.role === 'admin' && currentUser.sub === id) {
       throw new ForbiddenException('An admin cannot delete their own account');
     }
 

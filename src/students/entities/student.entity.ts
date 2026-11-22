@@ -12,7 +12,7 @@ import { Role } from '../../auth/entities/role.entity.js';
 @Entity()
 export class Student {
     @PrimaryGeneratedColumn()
-    id: number
+    id: number;
 
     @Column()
     name: string;
