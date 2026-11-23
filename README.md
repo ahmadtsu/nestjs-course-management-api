@@ -1,114 +1,106 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# NestJS Course Management Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A NestJS + TypeORM + PostgreSQL backend for managing courses, students, admins, enrollments, authentication (JWT access & refresh tokens), role-based permissions, database migrations, seeders, indexes, and transactions.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+---
 
-## Description
-
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
-
-## Project setup
+## Project Setup
 
 ```bash
-$ npm install
+# 1. Install dependencies
+npm install
+
+# 2. Configure environment variables in .env
+# JWT_SECRET=super-secret-jwt-key-change-in-prod
+# ADMIN_EMAIL=admin@example.com
+# ADMIN_PASSWORD=admin12345
 ```
 
-## Compile and run the project
+## Compile and Run the Project
 
 ```bash
 # development
-$ npm run start
+npm run start
 
 # watch mode
-$ npm run start:dev
+npm run start:dev
 
 # production mode
-$ npm run start:prod
+npm run start:prod
 ```
 
-## Run tests
+---
+
+## Database Layer
+
+### 1. How to Run Migrations from Scratch and Roll One Back
+
+This project uses TypeORM migrations (`synchronize: false`) to build and manage the PostgreSQL schema in dependency order:
+1. `CreateRolesAndPermissions` (`permission`, `role`, `role_permissions_permission`)
+2. `CreateAdmins` (`admin`)
+3. `CreateStudents` (`student`)
+4. `CreateCourses` (`course`)
+5. `CreateEnrollments` (`enrollment`)
 
 ```bash
-# unit tests
-$ npm run test
+# Check status of all migrations ([X] = applied, [ ] = pending)
+npm run migration:show
 
-# e2e tests
-$ npm run test:e2e
+# Run all pending migrations from scratch (builds the full schema)
+npm run migration:run
+# Or directly with TypeORM CLI:
+npx typeorm migration:run -d dist/data-source.js
 
-# test coverage
-$ npm run test:cov
+# Roll back (revert) the most recently executed migration step
+npm run migration:revert
+# Or directly with TypeORM CLI:
+npx typeorm migration:revert -d dist/data-source.js
 ```
 
-## Deployment
+---
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+### 2. How to Run the Seeder and What It Creates
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+Run the idempotent database seed script after running migrations:
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npm run seed
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+Running `npm run seed` populates the database in foreign-key dependency order (`roles → permissions → role_permissions → admin → students → courses → enrollments`) and is safe to run multiple times without creating duplicate rows:
 
-## Observability
+- **Roles (2):** `admin` and `student`.
+- **Permissions (18):** All 18 route permission strings (`course:*`, `student:*`, `admin:*`, `enrollment:*`) linked to `admin` (all 18) and `student` (6 permissions).
+- **Admin (1):** Initial admin account using `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env` (defaults to `admin@example.com` / `admin12345`).
+- **Students (3):**
+  - `Sara Mohammad` (`sara@example.com`) — has an `ACTIVE` enrollment.
+  - `Omar Hassan` (`omar@example.com`) — has a `CANCELLED` enrollment.
+  - `Lina Kareem` (`lina@example.com`) — has no enrollments.
+- **Courses (4):**
+  - `TypeScript Fundamentals` (`price: 100`, `discountType: NONE`, `isActive: true`).
+  - `NestJS Backend Mastery` (`price: 150`, `discountType: PERCENTAGE`, `discountValue: 20`, `isActive: true`).
+  - `PostgreSQL Deep Dive` (`price: 125`, `discountType: FIXED`, `discountValue: 25`, `isActive: true`).
+  - `Legacy PHP Archive` (`price: 80`, `discountType: NONE`, `isActive: false`).
+- **Enrollments (3 cases):**
+  - 1 `ACTIVE` enrollment for Sara on `NestJS Backend Mastery` (`priceAtEnrollment: 120`).
+  - 1 `CANCELLED` enrollment for Omar on `PostgreSQL Deep Dive` (`priceAtEnrollment: 100`).
+  - 1 attempted enrollment on the inactive course `Legacy PHP Archive`, which is blocked and logged by the seeder.
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
+---
 
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
+### 3. Indexes Added
 
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
+| Index Name | Table | Column(s) | Type | Why We Chose It |
+| :--- | :--- | :--- | :--- | :--- |
+| `IDX_admin_email` | `admin` | `email` | Unique Index | Speeds up `POST /api/auth/login` and email uniqueness checks by jumping directly to the matching admin row while enforcing uniqueness at the database level. |
+| `IDX_student_email` | `student` | `email` | Unique Index | Speeds up `POST /api/auth/login`, student registration, and email uniqueness checks across students while preventing duplicate student emails. |
+| `IDX_enrollment_student_course` | `enrollment` | `(studentId, courseId)` | Composite Index | Accelerates the duplicate-enrollment check (`WHERE "studentId" = $1 AND "courseId" = $2`) on every `POST /api/enrollments` call and also covers `GET /api/students/:id/enrollments` via the leftmost prefix (`studentId`). |
+| `IDX_enrollment_courseId` | `enrollment` | `courseId` | Regular Index | Speeds up `GET /api/courses/:id/enrollments` (`WHERE "courseId" = $1`), which cannot use the `(studentId, courseId)` composite index efficiently because `courseId` is the second column. |
 
-## Resources
+---
 
-Check out a few resources that may come in handy when working with NestJS:
+### 4. Candidate Indexes Deliberately Skipped
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observer](https://observer.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+- **`studentId` (standalone index on `enrollment`):** Skipped because `studentId` is already the leading (leftmost) column of the composite index `IDX_enrollment_student_course (studentId, courseId)`, so PostgreSQL automatically uses that composite index for `WHERE "studentId" = $1` queries and a second standalone index would only add redundant write overhead.
+- **`status` (on `enrollment`):** Skipped because `status` has extremely low cardinality (only two possible enum values: `'ACTIVE'` and `'CANCELLED'`), meaning a standalone index is not selective enough to beat a sequential scan and is primarily queried together with `studentId` and `courseId` (already narrowed down by `IDX_enrollment_student_course`).
+- **`isActive` (on `course`):** Skipped because `isActive` is a low-cardinality boolean (`true` / `false`) where most courses are active, and the application checks `course.isActive` only after fetching a single course by its already-indexed primary key (`WHERE id = $1`).

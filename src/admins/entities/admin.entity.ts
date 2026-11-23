@@ -4,7 +4,8 @@ import {
     Column,
     CreateDateColumn,
     ManyToOne,
-    JoinColumn
+    JoinColumn,
+    Index,
 } from "typeorm";
 import { Role } from '../../auth/entities/role.entity.js';
 
@@ -16,6 +17,7 @@ export class Admin {
     @Column()
     name: string;
 
+    @Index('IDX_admin_email', { unique: true })
     @Column({ unique: true })
     email: string;
 

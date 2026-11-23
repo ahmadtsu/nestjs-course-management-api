@@ -1,4 +1,4 @@
-import {Entity, PrimaryGeneratedColumn, Column , CreateDateColumn, ManyToOne, JoinColumn} from 'typeorm'
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, ManyToOne, JoinColumn, Index } from 'typeorm'
 import { Student } from '../../students/entities/student.entity.js'
 import { Course } from '../../courses/entities/course.entity.js'
 
@@ -8,6 +8,7 @@ export enum enEnrollmentStatus {
 }
 
 @Entity()
+@Index('IDX_enrollment_student_course', ['studentId', 'courseId'])
 export class Enrollment {
 
     @PrimaryGeneratedColumn()
@@ -16,18 +17,19 @@ export class Enrollment {
     @Column()
     studentId: number;
 
-    @ManyToOne(() => Student, {onDelete: 'CASCADE'})
+    @ManyToOne(() => Student, { onDelete: 'CASCADE' })
     @JoinColumn({ name: 'studentId' })
     student: Student;
 
+    @Index('IDX_enrollment_courseId')
     @Column()
     courseId: number;
 
-    @ManyToOne(() => Course, {onDelete: 'CASCADE'})
-    @JoinColumn({name: 'courseId'})
+    @ManyToOne(() => Course, { onDelete: 'CASCADE' })
+    @JoinColumn({ name: 'courseId' })
     course: Course;
 
-    @Column({ type: 'enum' , enum: enEnrollmentStatus, default: enEnrollmentStatus.ACTIVE})
+    @Column({ type: 'enum', enum: enEnrollmentStatus, default: enEnrollmentStatus.ACTIVE })
     status: enEnrollmentStatus;
 
     @Column({ type: 'float' })

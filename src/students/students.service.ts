@@ -1,9 +1,9 @@
 import { Injectable, NotFoundException, ConflictException, ForbiddenException, BadRequestException } from '@nestjs/common';
 import { CreateStudentDto } from './dto/create-student.dto.js';
 import { UpdateStudentDto } from './dto/update-student.dto.js';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { Student } from './entities/student.entity.js'
-import { Enrollment } from '../enrollments/entities/enrollment.entity.js'
+import { Enrollment, enEnrollmentStatus } from '../enrollments/entities/enrollment.entity.js'
 import { InjectRepository } from '@nestjs/typeorm';
 import { Admin } from '../admins/entities/admin.entity.js';
 import { Role } from '../auth/entities/role.entity.js';
@@ -19,7 +19,8 @@ export class StudentsService {
     @InjectRepository(Student) private studentRepo: Repository<Student>,
     @InjectRepository(Enrollment) private enrollmentRepo: Repository<Enrollment>,  
     @InjectRepository(Admin) private adminRepo: Repository<Admin>,
-    @InjectRepository(Role) private roleRepo: Repository<Role>
+    @InjectRepository(Role) private roleRepo: Repository<Role>,
+    private dataSource: DataSource,
   ) {}
 
   private async ensureEmailUnique(email: string, ignoreStudentId?: number) {
@@ -93,9 +94,34 @@ export class StudentsService {
   }
 
   async remove(id: number) {
-    const student = await this.studentRepo.findOneBy({ id });
-    if (!student) throw new NotFoundException(`Student with id ${id} not found`);
-    await this.studentRepo.remove(student);
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      const student = await queryRunner.manager.findOneBy(Student, { id });
+      if (!student) {
+        throw new NotFoundException(`Student with id ${id} not found`);
+      }
+
+      // 1. Cancel any active enrollments and delete related enrollment records inside the transaction
+      await queryRunner.manager.update(
+        Enrollment,
+        { studentId: id, status: enEnrollmentStatus.ACTIVE },
+        { status: enEnrollmentStatus.CANCELLED },
+      );
+      await queryRunner.manager.delete(Enrollment, { studentId: id });
+
+      // 2. Delete the student
+      await queryRunner.manager.remove(Student, student);
+
+      await queryRunner.commitTransaction();
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw error;
+    } finally {
+      await queryRunner.release();
+    }
   }
 
   async findEnrollments(id: number, currentUser: JwtPayload) {

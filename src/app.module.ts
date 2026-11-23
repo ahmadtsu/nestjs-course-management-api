@@ -23,7 +23,7 @@ import { PermissionsGuard } from './auth/guards/permissions.guard.js';
       password: 'postgres',
       database: 'course_auth_db',
       autoLoadEntities: true,
-      synchronize: true,
+      synchronize: false,
     }),
     AdminsModule,
     StudentsModule,
