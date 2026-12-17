@@ -1,16 +1,26 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete,  HttpCode, HttpStatus } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  HttpCode,
+  HttpStatus,
+} from '@nestjs/common';
 import { StudentsService } from './students.service.js';
 import { CreateStudentDto } from './dto/create-student.dto.js';
 import { UpdateStudentDto } from './dto/update-student.dto.js';
 import { Permissions } from '../auth/decorators/permissions.decorator.js';
-import { CurrentUser, type JwtPayload } from '../auth/decorators/current-user.decorator.js';
+import {
+  CurrentUser,
+  type JwtPayload,
+} from '../auth/decorators/current-user.decorator.js';
 
 @Controller('students')
 export class StudentsController {
-  constructor(
-    private readonly studentsService: StudentsService,
-
-  ) {}
+  constructor(private readonly studentsService: StudentsService) {}
 
   @Post()
   @Permissions('student:create')

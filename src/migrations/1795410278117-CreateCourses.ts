@@ -1,10 +1,10 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class CreateCourses1795410278117 implements MigrationInterface {
-    name = 'CreateCourses1795410278117';
+  name = 'CreateCourses1795410278117';
 
-    public async up(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.query(`
+  public async up(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query(`
             CREATE TABLE "course" (
                 "id" SERIAL NOT NULL,
                 "title" character varying NOT NULL,
@@ -17,9 +17,9 @@ export class CreateCourses1795410278117 implements MigrationInterface {
                 CONSTRAINT "PK_course_id" PRIMARY KEY ("id")
             )
         `);
-    }
+  }
 
-    public async down(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.query(`DROP TABLE "course"`);
-    }
+  public async down(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query(`DROP TABLE "course"`);
+  }
 }

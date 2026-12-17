@@ -1,8 +1,8 @@
-import { enEnrollmentStatus } from '../entities/enrollment.entity.js'
-import { IsEnum,  IsNotEmpty } from 'class-validator'
+import { enEnrollmentStatus } from '../entities/enrollment.entity.js';
+import { IsEnum, IsNotEmpty } from 'class-validator';
 
 export class UpdateEnrollmentDto {
-    @IsNotEmpty()
-    @IsEnum(enEnrollmentStatus)
-    status: enEnrollmentStatus;
+  @IsNotEmpty()
+  @IsEnum(enEnrollmentStatus)
+  status: enEnrollmentStatus;
 }

@@ -1,12 +1,16 @@
-import { Injectable , NotFoundException, BadRequestException} from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Course , enDiscountType } from './entities/course.entity.js'
+import { Course, enDiscountType } from './entities/course.entity.js';
 import { CreateCourseDto } from './dto/create-course.dto.js';
 import { UpdateCourseDto } from './dto/update-course.dto.js';
-import { calculateFinalPrice } from './course-price.utils.js'
-import { Enrollment } from '../enrollments/entities/enrollment.entity.js'
-import { toStudentResponse } from '../auth/sanitize.utils.js'
+import { calculateFinalPrice } from './course-price.utils.js';
+import { Enrollment } from '../enrollments/entities/enrollment.entity.js';
+import { toStudentResponse } from '../auth/sanitize.utils.js';
 
 @Injectable()
 export class CoursesService {
@@ -15,7 +19,7 @@ export class CoursesService {
     private courseRepo: Repository<Course>,
 
     @InjectRepository(Enrollment)
-    private enrollmentRepo: Repository<Enrollment>
+    private enrollmentRepo: Repository<Enrollment>,
   ) {}
 
   async create(createCourseDto: CreateCourseDto) {
@@ -52,7 +56,6 @@ export class CoursesService {
     return await this.courseRepo.remove(course);
   }
 
-  
   async findEnrollments(id: number) {
     await this.findOne(id);
 
@@ -63,39 +66,47 @@ export class CoursesService {
 
     return enrollments.map((enrollment) => ({
       ...enrollment,
-      student: enrollment.student ? toStudentResponse(enrollment.student) : enrollment.student,
+      student: enrollment.student
+        ? toStudentResponse(enrollment.student)
+        : enrollment.student,
     }));
   }
 
-  private checkDiscount(course: Course)
-  {
+  private checkDiscount(course: Course) {
     if (!course.discountType || course.discountType === enDiscountType.NONE) {
       course.discountType = enDiscountType.NONE;
       course.discountValue = 0;
       return;
     }
 
-    if (course.discountType === enDiscountType.PERCENTAGE && course.discountValue > 100)
-    {
-      throw new BadRequestException('Percentage discount cannot be more than 100');
+    if (
+      course.discountType === enDiscountType.PERCENTAGE &&
+      course.discountValue > 100
+    ) {
+      throw new BadRequestException(
+        'Percentage discount cannot be more than 100',
+      );
     }
 
-    if (course.discountType === enDiscountType.FIXED && course.discountValue > course.price)
-    {
-      throw new BadRequestException('Fixed discount cannot be greater than the course price');
+    if (
+      course.discountType === enDiscountType.FIXED &&
+      course.discountValue > course.price
+    ) {
+      throw new BadRequestException(
+        'Fixed discount cannot be greater than the course price',
+      );
     }
   }
 
-  private withFinalPrice(course: Course)
-  {
+  private withFinalPrice(course: Course) {
     return {
       ...course,
       finalPrice: calculateFinalPrice(
         course.price,
         course.discountType,
-        course.discountValue
-      )
-    }
+        course.discountValue,
+      ),
+    };
   }
 
   private async findOrFail(id: number) {
@@ -103,6 +114,4 @@ export class CoursesService {
     if (!course) throw new NotFoundException(`Course with id ${id} not found`);
     return course;
   }
-
-  
 }

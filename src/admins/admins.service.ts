@@ -1,7 +1,12 @@
-import { Injectable, NotFoundException , ConflictException, ForbiddenException} from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ConflictException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm'
-import { Admin } from './entities/admin.entity.js'
+import { Repository } from 'typeorm';
+import { Admin } from './entities/admin.entity.js';
 import { CreateAdminDto } from './dto/create-admin.dto.js';
 import { UpdateAdminDto } from './dto/update-admin.dto.js';
 import { Student } from '../students/entities/student.entity.js';
@@ -12,7 +17,6 @@ import { type JwtPayload } from '../auth/decorators/current-user.decorator.js';
 
 @Injectable()
 export class AdminsService {
-
   constructor(
     @InjectRepository(Admin) private adminRepo: Repository<Admin>,
     @InjectRepository(Student) private studentRepo: Repository<Student>,
@@ -23,16 +27,14 @@ export class AdminsService {
     const existingAdmin = await this.adminRepo.findOneBy({ email });
 
     if (existingAdmin && existingAdmin.id !== ignoreAdminId) {
-        throw new ConflictException('Email already in use');
+      throw new ConflictException('Email already in use');
     }
 
     const existingStudent = await this.studentRepo.findOneBy({ email });
-    if (existingStudent){
+    if (existingStudent) {
       throw new ConflictException('Email already in use');
     }
   }
-
-
 
   async create(dto: CreateAdminDto) {
     await this.ensureEmailUnique(dto.email);
@@ -87,7 +89,7 @@ export class AdminsService {
       throw new ForbiddenException('An admin cannot delete their own account');
     }
 
-    const admin = await this.adminRepo.findOneBy({id});
+    const admin = await this.adminRepo.findOneBy({ id });
     if (!admin) throw new NotFoundException(`Admin with Id {id} not found`);
     await this.adminRepo.remove(admin);
   }

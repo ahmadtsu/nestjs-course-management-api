@@ -4,9 +4,9 @@ import { JwtModule } from '@nestjs/jwt';
 import { SeedService } from './seed.service.js';
 import { AuthService } from './auth.service.js';
 import { AuthController } from './auth.controller.js';
-import { Role } from './entities/role.entity.js'
-import { Permission } from './entities/permission.entity.js'
-import { Admin } from '../admins/entities/admin.entity.js'
+import { Role } from './entities/role.entity.js';
+import { Permission } from './entities/permission.entity.js';
+import { Admin } from '../admins/entities/admin.entity.js';
 import { Student } from '../students/entities/student.entity.js';
 
 @Module({
@@ -20,6 +20,6 @@ import { Student } from '../students/entities/student.entity.js';
     }),
   ],
   controllers: [AuthController],
-  providers: [SeedService, AuthService]
+  providers: [SeedService, AuthService],
 })
 export class AuthModule {}

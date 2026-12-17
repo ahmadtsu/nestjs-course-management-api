@@ -1,13 +1,11 @@
-import { Entity, PrimaryGeneratedColumn , Column } from 'typeorm';
-
+import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
 
 @Entity()
 export class Permission {
-    @PrimaryGeneratedColumn()
-    id: number;
+  @PrimaryGeneratedColumn()
+  id: number;
 
-    // stores values like course:create etc.
-    @Column({unique: true})
-    name: string;
+  // stores values like course:create etc.
+  @Column({ unique: true })
+  name: string;
 }
-

@@ -1,10 +1,10 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class CreateStudents1795409321275 implements MigrationInterface {
-    name = 'CreateStudents1795409321275';
+  name = 'CreateStudents1795409321275';
 
-    public async up(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.query(`
+  public async up(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query(`
             CREATE TABLE "student" (
                 "id" SERIAL NOT NULL,
                 "name" character varying NOT NULL,
@@ -20,25 +20,25 @@ export class CreateStudents1795409321275 implements MigrationInterface {
             )
         `);
 
-        await queryRunner.query(`
+    await queryRunner.query(`
             CREATE UNIQUE INDEX "IDX_student_email"
             ON "student" ("email")
         `);
 
-        await queryRunner.query(`
+    await queryRunner.query(`
             ALTER TABLE "student"
             ADD CONSTRAINT "FK_student_roleId"
             FOREIGN KEY ("roleId") REFERENCES "role"("id")
             ON DELETE NO ACTION ON UPDATE NO ACTION
         `);
-    }
+  }
 
-    public async down(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.query(`
+  public async down(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query(`
             ALTER TABLE "student"
             DROP CONSTRAINT "FK_student_roleId"
         `);
-        await queryRunner.query(`DROP INDEX "public"."IDX_student_email"`);
-        await queryRunner.query(`DROP TABLE "student"`);
-    }
+    await queryRunner.query(`DROP INDEX "public"."IDX_student_email"`);
+    await queryRunner.query(`DROP TABLE "student"`);
+  }
 }

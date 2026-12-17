@@ -1,10 +1,10 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class CreateAdmins1795409320751 implements MigrationInterface {
-    name = 'CreateAdmins1795409320751';
+  name = 'CreateAdmins1795409320751';
 
-    public async up(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.query(`
+  public async up(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query(`
             CREATE TABLE "admin" (
                 "id" SERIAL NOT NULL,
                 "name" character varying NOT NULL,
@@ -18,25 +18,25 @@ export class CreateAdmins1795409320751 implements MigrationInterface {
             )
         `);
 
-        await queryRunner.query(`
+    await queryRunner.query(`
             CREATE UNIQUE INDEX "IDX_admin_email"
             ON "admin" ("email")
         `);
 
-        await queryRunner.query(`
+    await queryRunner.query(`
             ALTER TABLE "admin"
             ADD CONSTRAINT "FK_admin_roleId"
             FOREIGN KEY ("roleId") REFERENCES "role"("id")
             ON DELETE NO ACTION ON UPDATE NO ACTION
         `);
-    }
+  }
 
-    public async down(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.query(`
+  public async down(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query(`
             ALTER TABLE "admin"
             DROP CONSTRAINT "FK_admin_roleId"
         `);
-        await queryRunner.query(`DROP INDEX "public"."IDX_admin_email"`);
-        await queryRunner.query(`DROP TABLE "admin"`);
-    }
+    await queryRunner.query(`DROP INDEX "public"."IDX_admin_email"`);
+    await queryRunner.query(`DROP TABLE "admin"`);
+  }
 }

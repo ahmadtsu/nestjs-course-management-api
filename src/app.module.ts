@@ -38,4 +38,4 @@ import { PermissionsGuard } from './auth/guards/permissions.guard.js';
     { provide: APP_GUARD, useClass: PermissionsGuard },
   ],
 })
-export class AppModule { }
+export class AppModule {}

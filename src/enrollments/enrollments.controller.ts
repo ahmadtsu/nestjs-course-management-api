@@ -1,9 +1,22 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete , HttpCode, HttpStatus} from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  HttpCode,
+  HttpStatus,
+} from '@nestjs/common';
 import { EnrollmentsService } from './enrollments.service.js';
 import { CreateEnrollmentDto } from './dto/create-enrollment.dto.js';
 import { UpdateEnrollmentDto } from './dto/update-enrollment.dto.js';
 import { Permissions } from '../auth/decorators/permissions.decorator.js';
-import { CurrentUser, type JwtPayload } from '../auth/decorators/current-user.decorator.js';
+import {
+  CurrentUser,
+  type JwtPayload,
+} from '../auth/decorators/current-user.decorator.js';
 
 @Controller('enrollments')
 export class EnrollmentsController {
@@ -11,7 +24,10 @@ export class EnrollmentsController {
 
   @Post()
   @Permissions('enrollment:create')
-  create(@Body() createEnrollmentDto: CreateEnrollmentDto, @CurrentUser() user: JwtPayload) {
+  create(
+    @Body() createEnrollmentDto: CreateEnrollmentDto,
+    @CurrentUser() user: JwtPayload,
+  ) {
     return this.enrollmentsService.create(createEnrollmentDto, user);
   }
 

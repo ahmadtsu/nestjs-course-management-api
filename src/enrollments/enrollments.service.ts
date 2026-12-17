@@ -1,22 +1,35 @@
-import { Injectable , ConflictException, NotFoundException, BadRequestException, ForbiddenException} from '@nestjs/common'
-import { InjectRepository } from '@nestjs/typeorm'
-import { DataSource, Repository } from 'typeorm'
+import {
+  Injectable,
+  ConflictException,
+  NotFoundException,
+  BadRequestException,
+  ForbiddenException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { CreateEnrollmentDto } from './dto/create-enrollment.dto.js';
 import { UpdateEnrollmentDto } from './dto/update-enrollment.dto.js';
-import { Enrollment, enEnrollmentStatus } from './entities/enrollment.entity.js'
-import { Student } from '../students/entities/student.entity.js'
-import { Course } from '../courses/entities/course.entity.js'
-import { calculateFinalPrice } from '../courses/course-price.utils.js'
-import { type JwtPayload } from '../auth/decorators/current-user.decorator.js'
+import {
+  Enrollment,
+  enEnrollmentStatus,
+} from './entities/enrollment.entity.js';
+import { Student } from '../students/entities/student.entity.js';
+import { Course } from '../courses/entities/course.entity.js';
+import { calculateFinalPrice } from '../courses/course-price.utils.js';
+import { type JwtPayload } from '../auth/decorators/current-user.decorator.js';
 
 @Injectable()
 export class EnrollmentsService {
   constructor(
-    @InjectRepository(Enrollment) private enrollmentRepo: Repository<Enrollment>,
+    @InjectRepository(Enrollment)
+    private enrollmentRepo: Repository<Enrollment>,
     private dataSource: DataSource,
   ) {}
 
-   async create(createEnrollmentDto: CreateEnrollmentDto, currentUser: JwtPayload) {
+  async create(
+    createEnrollmentDto: CreateEnrollmentDto,
+    currentUser: JwtPayload,
+  ) {
     const { courseId } = createEnrollmentDto;
     let studentId: number;
 
@@ -41,13 +54,17 @@ export class EnrollmentsService {
 
     try {
       // 1. Check student exists
-      const student = await queryRunner.manager.findOneBy(Student, { id: studentId });
+      const student = await queryRunner.manager.findOneBy(Student, {
+        id: studentId,
+      });
       if (!student) {
         throw new NotFoundException(`Student with id ${studentId} not found`);
       }
 
       // 2. Check course exists and is active
-      const course = await queryRunner.manager.findOneBy(Course, { id: courseId });
+      const course = await queryRunner.manager.findOneBy(Course, {
+        id: courseId,
+      });
       if (!course) {
         throw new NotFoundException(`Course with id ${courseId} not found`);
       }
@@ -62,7 +79,9 @@ export class EnrollmentsService {
         status: enEnrollmentStatus.ACTIVE,
       });
       if (existing) {
-        throw new ConflictException('Student is already enrolled in this course');
+        throw new ConflictException(
+          'Student is already enrolled in this course',
+        );
       }
 
       // 4. Insert enrollment with server-calculated final price
@@ -98,7 +117,9 @@ export class EnrollmentsService {
 
     if (currentUser?.role === 'student') {
       if (!enrollment || enrollment.studentId !== currentUser.sub) {
-        throw new ForbiddenException('You can only access your own enrollments');
+        throw new ForbiddenException(
+          'You can only access your own enrollments',
+        );
       }
     }
 
@@ -109,14 +130,20 @@ export class EnrollmentsService {
     return enrollment;
   }
 
-  async update(id: number, updateEnrollmentDto: UpdateEnrollmentDto, currentUser: JwtPayload) {
+  async update(
+    id: number,
+    updateEnrollmentDto: UpdateEnrollmentDto,
+    currentUser: JwtPayload,
+  ) {
     const enrollment = await this.findOne(id, currentUser);
 
     if (
       currentUser.role === 'student' &&
       updateEnrollmentDto.status !== enEnrollmentStatus.CANCELLED
     ) {
-      throw new ForbiddenException('Students can only cancel their own enrollment');
+      throw new ForbiddenException(
+        'Students can only cancel their own enrollment',
+      );
     }
 
     if (
@@ -135,9 +162,12 @@ export class EnrollmentsService {
     return await this.enrollmentRepo.remove(enrollment);
   }
 
-
   private async checkNotEnrolled(studentId: number, courseId: number) {
-    const existing = await this.enrollmentRepo.findOneBy({ studentId, courseId , status: enEnrollmentStatus.ACTIVE});
+    const existing = await this.enrollmentRepo.findOneBy({
+      studentId,
+      courseId,
+      status: enEnrollmentStatus.ACTIVE,
+    });
     if (existing) {
       throw new ConflictException('Student is already enrolled in this course');
     }

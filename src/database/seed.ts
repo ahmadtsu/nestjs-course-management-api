@@ -9,7 +9,10 @@ import { Admin } from '../admins/entities/admin.entity.js';
 import { Student } from '../students/entities/student.entity.js';
 import { Course, enDiscountType } from '../courses/entities/course.entity.js';
 import { calculateFinalPrice } from '../courses/course-price.utils.js';
-import { Enrollment, enEnrollmentStatus } from '../enrollments/entities/enrollment.entity.js';
+import {
+  Enrollment,
+  enEnrollmentStatus,
+} from '../enrollments/entities/enrollment.entity.js';
 
 const ADMIN_PERMISSIONS = [
   'course:create',
@@ -63,7 +66,9 @@ async function seed() {
 
     // 2. Seed Roles & Role-Permission links
     const allPerms = await permRepo.findBy({ name: In(ADMIN_PERMISSIONS) });
-    const studentPerms = await permRepo.findBy({ name: In(STUDENT_PERMISSIONS) });
+    const studentPerms = await permRepo.findBy({
+      name: In(STUDENT_PERMISSIONS),
+    });
 
     let adminRole = await roleRepo.findOneBy({ name: 'admin' });
     if (!adminRole) {
@@ -75,7 +80,10 @@ async function seed() {
 
     let studentRole = await roleRepo.findOneBy({ name: 'student' });
     if (!studentRole) {
-      studentRole = roleRepo.create({ name: 'student', permissions: studentPerms });
+      studentRole = roleRepo.create({
+        name: 'student',
+        permissions: studentPerms,
+      });
     } else {
       studentRole.permissions = studentPerms;
     }
@@ -102,9 +110,24 @@ async function seed() {
 
     // 4. Seed 3 Students (1 with active enrollment, 1 with cancelled, 1 with no enrollments)
     const studentSeeds = [
-      { name: 'Sara Mohammad', email: 'sara@example.com', phone: '+33123456789', password: 'sara-pass-1' },
-      { name: 'Omar Hassan', email: 'omar@example.com', phone: '+33123456790', password: 'omar-pass-1' },
-      { name: 'Lina Kareem', email: 'lina@example.com', phone: '+33123456791', password: 'lina-pass-1' },
+      {
+        name: 'Sara Mohammad',
+        email: 'sara@example.com',
+        phone: '+33123456789',
+        password: 'sara-pass-1',
+      },
+      {
+        name: 'Omar Hassan',
+        email: 'omar@example.com',
+        phone: '+33123456790',
+        password: 'omar-pass-1',
+      },
+      {
+        name: 'Lina Kareem',
+        email: 'lina@example.com',
+        phone: '+33123456791',
+        password: 'lina-pass-1',
+      },
     ];
 
     const students: Student[] = [];
@@ -176,9 +199,21 @@ async function seed() {
     // 6. Seed Enrollments (1 ACTIVE, 1 CANCELLED, 1 blocked attempt on inactive course)
     // Note: students[2] (Lina) intentionally has NO enrollments.
     const enrollmentCases = [
-      { student: students[0], course: courses[1], status: enEnrollmentStatus.ACTIVE },
-      { student: students[1], course: courses[2], status: enEnrollmentStatus.CANCELLED },
-      { student: students[0], course: courses[3], status: enEnrollmentStatus.ACTIVE }, // inactive course -> blocked
+      {
+        student: students[0],
+        course: courses[1],
+        status: enEnrollmentStatus.ACTIVE,
+      },
+      {
+        student: students[1],
+        course: courses[2],
+        status: enEnrollmentStatus.CANCELLED,
+      },
+      {
+        student: students[0],
+        course: courses[3],
+        status: enEnrollmentStatus.ACTIVE,
+      }, // inactive course -> blocked
     ];
 
     for (const item of enrollmentCases) {
